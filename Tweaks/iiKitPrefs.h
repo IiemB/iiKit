@@ -36,10 +36,11 @@ static inline id iiKitPrefObject(NSString *key) {
     return [[[NSUserDefaults alloc] initWithSuiteName:iiKitLegacyPrefsDomain] objectForKey:key];
 }
 
-// Missing keys default to YES so existing installs keep the current behavior.
+// Every option is off until the user turns it on. Upgrades from versions
+// that defaulted to on get those values saved by layout/DEBIAN/postinst.
 static inline BOOL iiKitPrefEnabled(NSString *key) {
     id value = iiKitPrefObject(key);
-    return value ? [value boolValue] : YES;
+    return value ? [value boolValue] : NO;
 }
 
 // Like iiKitPrefEnabled, but a missing key inherits fallbackKey's value. Used when
@@ -47,7 +48,7 @@ static inline BOOL iiKitPrefEnabled(NSString *key) {
 static inline BOOL iiKitPrefEnabledWithFallback(NSString *key, NSString *fallbackKey) {
     id value = iiKitPrefObject(key);
     if (!value) value = iiKitPrefObject(fallbackKey);
-    return value ? [value boolValue] : YES;
+    return value ? [value boolValue] : NO;
 }
 
 // Copies AIOTweaks settings into the iiKit domain without overwriting newer values.

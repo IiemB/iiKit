@@ -81,7 +81,7 @@ iiKit/
 
 ## Preferences
 - **Settings → iiKit** page (`prefs/`, installed as `iiKitPrefs.bundle` via PreferenceLoader) with its own icon (`prefs/Resources/icon.png`, `@2x`, `@3x`).
-- Every feature has its own switch; all default to **ON**, preserving previous behavior.
+- Every feature has its own switch; all default to **OFF** on a fresh install. When upgrading from a version before 1.0.3 (which defaulted to ON), `layout/DEBIAN/postinst` saves ON for the pre-1.0.3 switches that were never changed, so existing setups keep working.
   - Home Screen: icon labels/dots, Today View page.
   - App Library: disable swipe, Dock icon.
   - Lock Screen: quick actions, Today View/Camera swipes, wallpaper switcher, camera prewarm.

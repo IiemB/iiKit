@@ -40,7 +40,7 @@
                                                               edit:nil];
     [specifier setProperty:key forKey:@"key"];
     [specifier setProperty:iiKitPrefsDomain forKey:@"defaults"];
-    [specifier setProperty:@YES forKey:@"default"];
+    [specifier setProperty:@NO forKey:@"default"];
     return specifier;
 }
 

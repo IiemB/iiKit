@@ -1,4 +1,25 @@
 #!/bin/sh
+
+# Versions before 1.0.3 treated every unset option as on; 1.0.3 and later
+# treat it as off. On upgrade, save "on" for the options that existed before
+# and were never changed, so existing setups keep working.
+if [ "$1" = "configure" ] && [ -n "$2" ] && dpkg --compare-versions "$2" lt 1.0.3; then
+    PLIST=/var/mobile/Library/Preferences/com.iiemb.iikit.plist
+    [ -f "$PLIST" ] || plutil -create "$PLIST" >/dev/null 2>&1
+    for KEY in HomeScreenLabels HomeScreenTodayView LockScreenQuickActions \
+               LockScreenPageSwipes LockScreenPosterSwitcher LockScreenCameraPrewarm \
+               TransparentDock TransparentHomeBar DoubleTapSleep AppSwitcherCloseAll \
+               OLEDKeyboard SilentPhoneKeypad; do
+        VALUE="$(plutil -key "$KEY" "$PLIST" 2>&1)"
+        case "$VALUE" in
+            ""|*Error*) plutil -key "$KEY" -YES "$PLIST" >/dev/null 2>&1 ;;
+        esac
+    done
+    chown mobile:mobile "$PLIST" 2>/dev/null
+    chmod 600 "$PLIST" 2>/dev/null
+    killall -9 cfprefsd >/dev/null 2>&1 || true
+fi
+
 # Register the App Library placeholder app so its icon shows on the Home Screen.
 # Rootless keeps apps in /var/jb/Applications; roothide resolves /Applications
 # inside its jailbreak root.

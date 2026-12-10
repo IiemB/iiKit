@@ -1,5 +1,8 @@
 ## 1.0.3
 
+**Changed**
+- Every option is now off on a fresh install, so you choose what to turn on. Updating keeps your current settings.
+
 **Added**
 - App Library drawer: turn off the swipe into the App Library, and use the new "App Library" icon in your Dock to open it with a tap. When the Dock icon switch is off, the icon is hidden.
 
