@@ -1,0 +1,8 @@
+#!/bin/sh
+# Register the App Library placeholder app so its icon shows on the Home Screen.
+# Rootless keeps apps in /var/jb/Applications; roothide resolves /Applications
+# inside its jailbreak root.
+APP=/Applications/iiKitAppLibrary.app
+if [ ! -d "$APP" ] && [ -d "/var/jb$APP" ]; then APP="/var/jb$APP"; fi
+uicache -p "$APP" >/dev/null 2>&1 || true
+exit 0

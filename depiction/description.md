@@ -4,6 +4,10 @@
 - Hide app and folder labels, plus the TestFlight, "recently updated" and offloaded-app dots.
 - Disable the Today View widget page.
 
+## App Library
+- Turn off the swipe into the App Library.
+- An "App Library" icon for your Dock opens it with a tap, like an app drawer.
+
 ## Lock Screen
 - Remove the Flashlight button, the Camera button, or both.
 - Disable the Today View and Camera swipes.

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Unregister the App Library placeholder app before its files are removed.
+[ "$1" = "remove" ] || [ "$1" = "purge" ] || exit 0
+APP=/Applications/iiKitAppLibrary.app
+if [ ! -d "$APP" ] && [ -d "/var/jb$APP" ]; then APP="/var/jb$APP"; fi
+uicache -u "$APP" >/dev/null 2>&1 || true
+exit 0

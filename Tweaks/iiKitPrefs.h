@@ -13,6 +13,8 @@
 
 #define iiKitPrefHomeScreenLabels         @"HomeScreenLabels"
 #define iiKitPrefHomeScreenTodayView      @"HomeScreenTodayView"
+#define iiKitPrefAppLibrarySwipe          @"AppLibrarySwipe"
+#define iiKitPrefAppLibraryDockIcon       @"AppLibraryDockIcon"
 #define iiKitPrefLockScreenQuickActions   @"LockScreenQuickActions" // legacy: both buttons
 #define iiKitPrefLockScreenFlashlight     @"LockScreenFlashlightButton"
 #define iiKitPrefLockScreenCamera         @"LockScreenCameraButton"

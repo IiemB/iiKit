@@ -71,11 +71,19 @@ iiKit/
    - Tapping the tile opens the URL configured in Settings → iiKit; bare hosts are upgraded to `https://` and custom schemes (`prefs:`, `shortcuts:`, `mailto:`) pass through unchanged.
    - Implemented as a `CCUIToggleModule` that always reports "off", so the tile acts as a momentary action button and springs back.
    - If no URL is set, the tile opens the iiKit settings page instead.
+10. **App Library Drawer (`Tweaks/AppLibrary.x`, `applibrary/`)**:
+   - On iPhone (iOS 15+) the App Library is an overlay presented when the user over-scrolls the last icon page, not a scroll page.
+   - **Disable App Library Swipe**: `-[SBRootFolderView _shouldIgnoreOverscrollOnLastPageForOrientation:]` returns `YES`; the over-scroll callbacks on `SBIconController` (`iconManager:rootFolderController:didOverscrollOnLastPageByAmount:` / `didEndOverscrollOnLastPageWithVelocity:translation:`) are dropped as a backup.
+   - **App Library Dock Icon**: ships a placeholder app (`iiKitAppLibrary.app`, `com.iiemb.iikit.applibrary`) for the Dock. `-[SBIconView _handleTap]` intercepts taps on it and calls `-[SBIconController presentLibraryFromOverlayControllerAnimated:completion:]`. In jiggle mode the tap behaves normally.
+   - When the Dock icon switch is off, the placeholder app is hidden (`-[SBApplicationInfo hasHiddenTag]`, `-[SBIconModel isIconVisible:]`).
+   - `layout/DEBIAN/postinst` and `prerm` register and unregister the app with `uicache` (rootless `/var/jb/Applications`, roothide `/Applications` inside the jailbreak root). The roothide `after-package` step copies both scripts.
+   - Verified on iOS 16.1.2 (Dopamine roothide).
 
 ## Preferences
 - **Settings → iiKit** page (`prefs/`, installed as `iiKitPrefs.bundle` via PreferenceLoader) with its own icon (`prefs/Resources/icon.png`, `@2x`, `@3x`).
 - Every feature has its own switch; all default to **ON**, preserving previous behavior.
   - Home Screen: icon labels/dots, Today View page.
+  - App Library: disable swipe, Dock icon.
   - Lock Screen: quick actions, Today View/Camera swipes, wallpaper switcher, camera prewarm.
   - Appearance: transparent Dock, transparent Home Bar, OLED keyboard.
   - Gestures: double-tap to sleep, App Switcher swipe-down close all.

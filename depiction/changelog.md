@@ -1,3 +1,8 @@
+## 1.0.3
+
+**Added**
+- App Library drawer: turn off the swipe into the App Library, and use the new "App Library" icon in your Dock to open it with a tap. When the Dock icon switch is off, the icon is hidden.
+
 ## 1.0.2
 
 **Changed**

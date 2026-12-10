@@ -53,6 +53,11 @@
         [specifiers addObject:[self iikSwitchWithTitle:@"Hide Icon Labels & Dots" key:iiKitPrefHomeScreenLabels]];
         [specifiers addObject:[self iikSwitchWithTitle:@"Disable Today View Page" key:iiKitPrefHomeScreenTodayView]];
 
+        [specifiers addObject:[self iikGroupWithTitle:@"App Library"
+                                               footer:@"Put the \"App Library\" icon in your Dock to open the App Library with a tap, like an app drawer."]];
+        [specifiers addObject:[self iikSwitchWithTitle:@"Disable App Library Swipe" key:iiKitPrefAppLibrarySwipe]];
+        [specifiers addObject:[self iikSwitchWithTitle:@"App Library Dock Icon" key:iiKitPrefAppLibraryDockIcon]];
+
         [specifiers addObject:[self iikGroupWithTitle:@"Lock Screen" footer:nil]];
         [specifiers addObject:[self iikSwitchWithTitle:@"Remove Flashlight Button" key:iiKitPrefLockScreenFlashlight]];
         [specifiers addObject:[self iikSwitchWithTitle:@"Remove Camera Button" key:iiKitPrefLockScreenCamera]];

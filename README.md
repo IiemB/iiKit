@@ -10,6 +10,10 @@ Supports **rootless** and **roothide** jailbreaks (Dopamine, Dopamine-roothide, 
 - **Hide icon labels and dots.** Removes app and folder names, the TestFlight/beta dot, the "recently updated" dot, and the cloud badge on offloaded apps.
 - **Disable the Today View page.** Removes the widget page to the left of your first Home Screen page.
 
+### App Library
+- **Disable the App Library swipe.** Swiping left on your last Home Screen page no longer opens the App Library.
+- **App Library Dock icon.** iiKit adds an "App Library" icon. Put it in your Dock and tap it to open the App Library, like an app drawer.
+
 ### Lock Screen
 - **Remove the Flashlight and Camera buttons.** Each button has its own switch, so you can remove one and keep the other.
 - **Disable the Today View and Camera swipes.**

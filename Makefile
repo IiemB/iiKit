@@ -37,6 +37,16 @@ iiKitURLLauncher_LDFLAGS = -undefined dynamic_lookup
 
 include $(THEOS_MAKE_PATH)/bundle.mk
 
+# Placeholder app whose Dock icon opens the App Library (Tweaks/AppLibrary.x)
+APPLICATION_NAME = iiKitAppLibrary
+
+iiKitAppLibrary_FILES = applibrary/main.m
+iiKitAppLibrary_FRAMEWORKS = UIKit
+iiKitAppLibrary_RESOURCE_DIRS = applibrary/Resources
+iiKitAppLibrary_CFLAGS = -fobjc-arc
+
+include $(THEOS_MAKE_PATH)/application.mk
+
 # Automatically generate both rootless (iphoneos-arm64) and roothide (iphoneos-arm64e) packages on `make package`
 after-package::
 	@echo "==> Packaging roothide (iphoneos-arm64e) build..."
@@ -44,6 +54,7 @@ after-package::
 	@mkdir -p "$(THEOS_OBJ_DIR)/roothide_stage/DEBIAN"
 	@cp -R "$(THEOS_STAGING_DIR)/var/jb/"* "$(THEOS_OBJ_DIR)/roothide_stage/"
 	@sed 's/Architecture: iphoneos-arm64/Architecture: iphoneos-arm64e/' "$(THEOS_STAGING_DIR)/DEBIAN/control" > "$(THEOS_OBJ_DIR)/roothide_stage/DEBIAN/control"
+	@for f in postinst prerm; do [ -f "$(THEOS_STAGING_DIR)/DEBIAN/$$f" ] && cp -p "$(THEOS_STAGING_DIR)/DEBIAN/$$f" "$(THEOS_OBJ_DIR)/roothide_stage/DEBIAN/"; done; true
 	@COPYFILE_DISABLE=1 dpkg-deb --root-owner-group -Zxz -z$(THEOS_PLATFORM_DEB_COMPRESSION_LEVEL) -b "$(THEOS_OBJ_DIR)/roothide_stage" "$(THEOS_PACKAGE_DIR)/$(THEOS_PACKAGE_NAME)_$(_THEOS_INTERNAL_PACKAGE_VERSION)_iphoneos-arm64e.deb" >/dev/null
 	@rm -rf "$(THEOS_OBJ_DIR)/roothide_stage"
 	@echo "==> Built packages in $(THEOS_PACKAGE_DIR):"
