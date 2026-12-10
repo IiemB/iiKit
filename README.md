@@ -11,7 +11,7 @@ Supports **rootless** and **roothide** jailbreaks (Dopamine, Dopamine-roothide, 
 - **Disable the Today View page.** Removes the widget page to the left of your first Home Screen page.
 
 ### Lock Screen
-- **Remove the Flashlight and Camera buttons.**
+- **Remove the Flashlight and Camera buttons.** Each button has its own switch, so you can remove one and keep the other.
 - **Disable the Today View and Camera swipes.**
 - **Disable the wallpaper switcher.** Pressing and holding the Lock Screen no longer opens wallpaper editing.
 - **Disable camera prewarm.** Stops the camera from getting ready when you touch the right edge of the screen.

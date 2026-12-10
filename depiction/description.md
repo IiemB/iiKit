@@ -5,7 +5,7 @@
 - Disable the Today View widget page.
 
 ## Lock Screen
-- Remove the Flashlight and Camera buttons.
+- Remove the Flashlight button, the Camera button, or both.
 - Disable the Today View and Camera swipes.
 - Disable the press-and-hold wallpaper switcher.
 - Stop the camera from getting ready when you touch the right edge.

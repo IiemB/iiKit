@@ -46,7 +46,7 @@ iiKit/
      - **TestFlight / Beta** indicator dot (`SBApplication`, `SBApplicationIcon`, `SBIconView`).
      - **Recently Updated** blue dot and cloud/offload accessories (`SBIconLabelImageParametersBuilder`, `SBIconLabelImageParameters`).
 2. **Lock Screen Clean Controls & Swipe Lock (`Tweaks/LockScreen.x`)**:
-   - Removes the Lock Screen **Flashlight** and **Camera** quick action buttons (`CSQuickActionsViewController`, `SBDashBoardQuickActionsViewController`, `CSQuickActionsView`, `CSQuickActionControlView`).
+   - Removes the Lock Screen **Flashlight** and **Camera** quick action buttons, each with its own switch (`LockScreenFlashlightButton`, `LockScreenCameraButton`; both inherit the legacy `LockScreenQuickActions` value when unset) (`CSQuickActionsViewController`, `SBDashBoardQuickActionsViewController`, `CSQuickActionsView`, `CSQuickActionControlView`). On iOS 18+ controls are told apart by slot: leading = Flashlight, trailing = Camera.
    - Disables **Today View** (swipe right on Lock Screen) and **Camera** (swipe left on Lock Screen) (`CSCoverSheetViewController`, `SBDashBoardPolicyBasedBehaviorProvider`, `SBMainDisplayPolicyAggregator`, `SBDashBoardViewController`).
    - Disables Lock Screen camera pre-warming (`SBCameraPrewarmManager`) when touching the right edge.
    - Disables the iOS 16+ **touch-and-hold Lock Screen wallpaper/poster switcher** (`-[CSCoverSheetViewController _setupPosterSwitcherGestureRecognizer]` & `-[CSCoverSheetViewController _handlePosterSwitcherActivation:]`).

@@ -1,3 +1,8 @@
+## 1.0.2
+
+**Changed**
+- The Lock Screen Flashlight and Camera buttons now have separate switches, so you can remove one and keep the other. If you had turned off the old combined switch, both new switches start off too.
+
 ## 1.0.1
 
 **Changed**

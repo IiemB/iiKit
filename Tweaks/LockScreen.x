@@ -4,7 +4,7 @@
 
 // ============================================================================
 // LockScreen.x — iiKit
-// 1. Removes Lock Screen Flashlight and Camera quick action buttons
+// 1. Removes Lock Screen Flashlight and/or Camera quick action buttons (separate toggles)
 // 2. Disables Lock Screen Today View (swipe right) and Camera (swipe left)
 // ============================================================================
 
@@ -29,25 +29,37 @@ static inline UIView *safeGetViewIvarLS(id obj, const char *ivarName) {
 @interface CSQuickActionControlView : UIView
 @end
 
+static BOOL iikHideFlashlight = NO;
+static BOOL iikHideCamera = NO;
+
+static inline void iikHideQuickActionButton(UIView *button) {
+    if (!button) return;
+    button.hidden = YES;
+    button.alpha = 0.0;
+    button.userInteractionEnabled = NO;
+}
+
 %group SpringBoardLockScreenQuickActions
 
 // ----------------------------------------------------------------------------
-// 1. Remove Flashlight & Camera Quick Action Buttons on Lock Screen
+// 1. Remove Flashlight and/or Camera Quick Action Buttons on Lock Screen
+//    Each button has its own switch; the whole container is only hidden
+//    when both are removed.
 // ----------------------------------------------------------------------------
 
 // iOS 13–17+ CoverSheetUI Quick Actions ViewController
 %hook CSQuickActionsViewController
 
 + (BOOL)deviceSupportsButtons {
-    return NO;
+    return (iikHideFlashlight && iikHideCamera) ? NO : %orig;
 }
 
 - (BOOL)hasFlashlight {
-    return NO;
+    return iikHideFlashlight ? NO : %orig;
 }
 
 - (BOOL)hasCamera {
-    return NO;
+    return iikHideCamera ? NO : %orig;
 }
 
 %end
@@ -56,15 +68,15 @@ static inline UIView *safeGetViewIvarLS(id obj, const char *ivarName) {
 %hook SBDashBoardQuickActionsViewController
 
 + (BOOL)deviceSupportsButtons {
-    return NO;
+    return (iikHideFlashlight && iikHideCamera) ? NO : %orig;
 }
 
 - (BOOL)hasFlashlight {
-    return NO;
+    return iikHideFlashlight ? NO : %orig;
 }
 
 - (BOOL)hasCamera {
-    return NO;
+    return iikHideCamera ? NO : %orig;
 }
 
 %end
@@ -74,38 +86,44 @@ static inline UIView *safeGetViewIvarLS(id obj, const char *ivarName) {
 
 - (void)layoutSubviews {
     %orig;
-    self.hidden = YES;
-    self.alpha = 0.0;
-    self.userInteractionEnabled = NO;
-
-    UIView *flashlight = safeGetViewIvarLS(self, "_flashlightButton");
-    if (flashlight) {
-        flashlight.hidden = YES;
-        flashlight.alpha = 0.0;
+    if (iikHideFlashlight && iikHideCamera) {
+        self.hidden = YES;
+        self.alpha = 0.0;
+        self.userInteractionEnabled = NO;
     }
-    UIView *camera = safeGetViewIvarLS(self, "_cameraButton");
-    if (camera) {
-        camera.hidden = YES;
-        camera.alpha = 0.0;
-    }
+    if (iikHideFlashlight) iikHideQuickActionButton(safeGetViewIvarLS(self, "_flashlightButton"));
+    if (iikHideCamera) iikHideQuickActionButton(safeGetViewIvarLS(self, "_cameraButton"));
 }
 
 - (void)_layoutQuickActionButtons {
     %orig;
-    self.hidden = YES;
-    self.alpha = 0.0;
+    if (iikHideFlashlight && iikHideCamera) {
+        self.hidden = YES;
+        self.alpha = 0.0;
+    }
+    if (iikHideFlashlight) iikHideQuickActionButton(safeGetViewIvarLS(self, "_flashlightButton"));
+    if (iikHideCamera) iikHideQuickActionButton(safeGetViewIvarLS(self, "_cameraButton"));
 }
 
 %end
 
 // iOS 18+ Customizable Lock Screen Quick Action Controls (PosterBoard / Controls)
+// The controls are generic, so the slot decides: the leading slot is the
+// Flashlight by default and the trailing slot is the Camera.
 %hook CSQuickActionControlView
 
 - (void)layoutSubviews {
     %orig;
-    self.hidden = YES;
-    self.alpha = 0.0;
-    self.userInteractionEnabled = NO;
+    BOOL hide = iikHideFlashlight && iikHideCamera;
+    if (!hide && self.window) {
+        CGPoint center = [self convertPoint:CGPointMake(CGRectGetMidX(self.bounds), CGRectGetMidY(self.bounds))
+                                     toView:self.window];
+        BOOL onLeft = center.x < CGRectGetMidX(self.window.bounds);
+        BOOL rtl = self.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
+        BOOL leading = rtl ? !onLeft : onLeft;
+        hide = leading ? iikHideFlashlight : iikHideCamera;
+    }
+    if (hide) iikHideQuickActionButton(self);
 }
 
 %end
@@ -246,7 +264,9 @@ static inline UIView *safeGetViewIvarLS(id obj, const char *ivarName) {
         NSString *bundleID = [[NSBundle mainBundle] bundleIdentifier];
         if (![bundleID isEqualToString:@"com.apple.springboard"]) return;
 
-        if (iiKitPrefEnabled(iiKitPrefLockScreenQuickActions)) {
+        iikHideFlashlight = iiKitPrefEnabledWithFallback(iiKitPrefLockScreenFlashlight, iiKitPrefLockScreenQuickActions);
+        iikHideCamera = iiKitPrefEnabledWithFallback(iiKitPrefLockScreenCamera, iiKitPrefLockScreenQuickActions);
+        if (iikHideFlashlight || iikHideCamera) {
             %init(SpringBoardLockScreenQuickActions);
         }
         if (iiKitPrefEnabled(iiKitPrefLockScreenPageSwipes)) {

@@ -13,7 +13,9 @@
 
 #define iiKitPrefHomeScreenLabels         @"HomeScreenLabels"
 #define iiKitPrefHomeScreenTodayView      @"HomeScreenTodayView"
-#define iiKitPrefLockScreenQuickActions   @"LockScreenQuickActions"
+#define iiKitPrefLockScreenQuickActions   @"LockScreenQuickActions" // legacy: both buttons
+#define iiKitPrefLockScreenFlashlight     @"LockScreenFlashlightButton"
+#define iiKitPrefLockScreenCamera         @"LockScreenCameraButton"
 #define iiKitPrefLockScreenPageSwipes     @"LockScreenPageSwipes"
 #define iiKitPrefLockScreenPosterSwitcher @"LockScreenPosterSwitcher"
 #define iiKitPrefLockScreenCameraPrewarm  @"LockScreenCameraPrewarm"
@@ -38,6 +40,14 @@ static inline BOOL iiKitPrefEnabled(NSString *key) {
     return value ? [value boolValue] : YES;
 }
 
+// Like iiKitPrefEnabled, but a missing key inherits fallbackKey's value. Used when
+// one switch was split into several so old settings carry over.
+static inline BOOL iiKitPrefEnabledWithFallback(NSString *key, NSString *fallbackKey) {
+    id value = iiKitPrefObject(key);
+    if (!value) value = iiKitPrefObject(fallbackKey);
+    return value ? [value boolValue] : YES;
+}
+
 // Copies AIOTweaks settings into the iiKit domain without overwriting newer values.
 static inline void iiKitMigrateLegacyPrefs(void) {
     NSDictionary *legacy = [[[NSUserDefaults alloc] initWithSuiteName:iiKitLegacyPrefsDomain] dictionaryRepresentation];
@@ -53,5 +63,12 @@ static inline void iiKitMigrateLegacyPrefs(void) {
     for (NSString *key in keys) {
         id value = legacy[key];
         if (value && ![defaults objectForKey:key]) [defaults setObject:value forKey:key];
+    }
+
+    // The single "Remove Flashlight & Camera Buttons" switch became two switches.
+    for (NSString *key in @[iiKitPrefLockScreenFlashlight, iiKitPrefLockScreenCamera]) {
+        if (![defaults objectForKey:key] && iiKitPrefObject(iiKitPrefLockScreenQuickActions)) {
+            [defaults setBool:iiKitPrefEnabled(iiKitPrefLockScreenQuickActions) forKey:key];
+        }
     }
 }

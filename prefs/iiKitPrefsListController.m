@@ -54,7 +54,8 @@
         [specifiers addObject:[self iikSwitchWithTitle:@"Disable Today View Page" key:iiKitPrefHomeScreenTodayView]];
 
         [specifiers addObject:[self iikGroupWithTitle:@"Lock Screen" footer:nil]];
-        [specifiers addObject:[self iikSwitchWithTitle:@"Remove Flashlight & Camera Buttons" key:iiKitPrefLockScreenQuickActions]];
+        [specifiers addObject:[self iikSwitchWithTitle:@"Remove Flashlight Button" key:iiKitPrefLockScreenFlashlight]];
+        [specifiers addObject:[self iikSwitchWithTitle:@"Remove Camera Button" key:iiKitPrefLockScreenCamera]];
         [specifiers addObject:[self iikSwitchWithTitle:@"Disable Today View & Camera Swipes" key:iiKitPrefLockScreenPageSwipes]];
         [specifiers addObject:[self iikSwitchWithTitle:@"Disable Wallpaper Switcher" key:iiKitPrefLockScreenPosterSwitcher]];
         [specifiers addObject:[self iikSwitchWithTitle:@"Disable Camera Prewarm" key:iiKitPrefLockScreenCameraPrewarm]];
