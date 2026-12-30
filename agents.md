@@ -27,6 +27,7 @@ This document defines the workflow, build rules, and coding conventions for AI a
 - **Feature Toggles (`Tweaks/iiKitPrefs.h` & `prefs/`)**:
   - Every feature module must gate its `%init(...)` with `iiKitPrefEnabled(iiKitPref<Feature>)` and declare the key in `Tweaks/iiKitPrefs.h`.
   - Add the matching switch in `prefs/iiKitPrefsListController.m`; all keys default to `OFF` (`iiKitPrefEnabled` returns `NO` for a missing key). Upgrades from versions before 1.0.3, which defaulted to `ON`, get the old keys saved as `ON` by `layout/DEBIAN/postinst`; add nothing there for new keys.
+  - If the feature runs outside SpringBoard, also add its key to `iiKitAppPrefKeys()` in `Tweaks/iiKitPrefs.h`. Sandboxed apps cannot read the `com.iiemb.iikit` domain; SpringBoard publishes those switches to them through Darwin notify state.
   - Preference changes apply after a respring (`PreferencesBridge.x` handles the Settings respring button).
 - **Control Center Module (`controlcenter/`)**:
   - The 1×1 tile is a separate `bundle.mk` target installed to `/Library/ControlCenter/Bundles` and requires **CCSupport**; declare both bundles through the single `BUNDLE_NAME` list and one `bundle.mk` include.

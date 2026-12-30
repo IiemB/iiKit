@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <notify.h>
 
 // ============================================================================
 // iiKitPrefs.h — shared preference keys and accessor
@@ -36,11 +37,46 @@ static inline id iiKitPrefObject(NSString *key) {
     return [[[NSUserDefaults alloc] initWithSuiteName:iiKitLegacyPrefsDomain] objectForKey:key];
 }
 
+// Sandboxed apps (Phone, InCallService, most others) may not read the iiKit
+// domain, so every key looks unset there. SpringBoard publishes the switches
+// that apps need as bits of a Darwin notification's state, which apps can read.
+#define iiKitAppPrefsStateName "com.iiemb.iikit/appprefs"
+
+// Keys read outside SpringBoard; the index is the bit number (max 64).
+static inline NSArray<NSString *> *iiKitAppPrefKeys(void) {
+    return @[iiKitPrefTransparentHomeBar, iiKitPrefOLEDKeyboard, iiKitPrefSilentPhoneKeypad];
+}
+
+// Call once from SpringBoard. The token is kept registered on purpose: notifyd
+// drops the state when the last registration for the name goes away.
+static inline void iiKitPublishAppPrefs(void) {
+    uint64_t state = 0;
+    NSArray<NSString *> *keys = iiKitAppPrefKeys();
+    for (NSUInteger i = 0; i < keys.count; i++) {
+        if ([iiKitPrefObject(keys[i]) boolValue]) state |= 1ULL << i;
+    }
+    int token = NOTIFY_TOKEN_INVALID;
+    if (notify_register_check(iiKitAppPrefsStateName, &token) == NOTIFY_STATUS_OK) {
+        notify_set_state(token, state);
+    }
+}
+
+static inline BOOL iiKitPublishedAppPrefEnabled(NSString *key) {
+    NSUInteger bit = [iiKitAppPrefKeys() indexOfObject:key];
+    if (bit == NSNotFound) return NO;
+    int token = NOTIFY_TOKEN_INVALID;
+    if (notify_register_check(iiKitAppPrefsStateName, &token) != NOTIFY_STATUS_OK) return NO;
+    uint64_t state = 0;
+    uint32_t status = notify_get_state(token, &state);
+    notify_cancel(token);
+    return status == NOTIFY_STATUS_OK && ((state >> bit) & 1);
+}
+
 // Every option is off until the user turns it on. Upgrades from versions
 // that defaulted to on get those values saved by layout/DEBIAN/postinst.
 static inline BOOL iiKitPrefEnabled(NSString *key) {
     id value = iiKitPrefObject(key);
-    return value ? [value boolValue] : NO;
+    return value ? [value boolValue] : iiKitPublishedAppPrefEnabled(key);
 }
 
 // Like iiKitPrefEnabled, but a missing key inherits fallbackKey's value. Used when

@@ -90,6 +90,7 @@ iiKit/
   - Phone: silent keypad.
   - Control Center: text field for the **tile URL** (applies immediately, no respring needed).
 - Preferences are stored in the `com.iiemb.iikit` `NSUserDefaults` suite (no hardcoded `/var/jb` path). Values saved by the old AIOTweaks package (`com.iiemb.aiotweaks`) are read as a fallback and copied into the new suite when the Settings page opens (`iiKitMigrateLegacyPrefs`). The package `Replaces`/`Conflicts`/`Provides` `com.iiemb.aiotweaks` so it upgrades cleanly.
+- Sandboxed apps (including Phone and InCallService) cannot read that suite. At launch SpringBoard publishes the app-side switches (`iiKitAppPrefKeys`: Home Bar, OLED keyboard, silent keypad) as the state of the Darwin notification `com.iiemb.iikit/appprefs`, and `iiKitPrefEnabled` falls back to it.
 - Apply after a respring; the page includes a **Respring Now** button (`PreferencesBridge.x` restarts SpringBoard via Darwin notification).
 
 ## Build Output

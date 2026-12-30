@@ -1,3 +1,9 @@
+## 1.0.4
+
+**Fixed**
+- Silent Phone Keypad now works in the Phone app and during calls. The switch was on, but the Phone app could not see it.
+- OLED Black Keyboard and Transparent Home Bar had the same problem in many apps and should now follow their switches.
+
 ## 1.0.3
 
 **Changed**
